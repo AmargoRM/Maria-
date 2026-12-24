@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Soda Fantasma · Envío gratis en Santa Gertrudis</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header><h1>👻 <span id="nombre"></span></h1><p id="lema"></p><p class="gratis">🛵 Envío GRATIS a 5 km de Santa Gertrudis Sur, Grecia</p></header>
+<p class="aviso" id="aviso" hidden></p>
+<main>
+  <section id="vistaPedido">
+    <h2>Menú</h2>
+    <div id="menu"></div>
+    <form id="form" class="tarjeta">
+      <h2>Su entrega</h2>
+      <button type="button" id="gps" class="sec">📍 Usar mi ubicación</button>
+      <p id="dist" class="nota">Comparta su ubicación para confirmar el envío gratis.</p>
+      <div id="mapa" class="mapa"></div>
+      <label>Nombre<input id="fNombre" maxlength="40" required autocomplete="name"></label>
+      <label>WhatsApp (8 dígitos)<input id="fTel" inputmode="numeric" pattern="[0-9]{4}[ -]?[0-9]{4}" required autocomplete="tel-national"></label>
+      <label>Señas de la casa<textarea id="fSenas" maxlength="200" required placeholder="Ej.: 100 m sur de la iglesia, portón negro"></textarea></label>
+      <label>Nota para la cocina<input id="fNota" maxlength="200" placeholder="Sin cebolla…"></label>
+      <label>Pago<select id="fPago"><option>Efectivo</option><option>SINPE Móvil</option></select></label>
+      <button id="pedir">Pedir <span id="total"></span></button>
+    </form>
+  </section>
+  <section id="vistaSeguir" hidden></section>
+</main>
+<footer><a href="cocina.html">Cocina</a> · <a href="repartidor.html">Repartidor</a></footer>
+<script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="cliente.js"></script>
+</body>
+</html>

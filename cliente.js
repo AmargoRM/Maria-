@@ -1,0 +1,98 @@
+'use strict';
+const carrito = {};
+let ubic = null, cocina = CFG.cocina, mapa, mCocina, circulo, mYo, sueltos = [];
+
+$('#nombre').textContent = CFG.nombre;
+$('#lema').textContent = CFG.lema;
+if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: el seguimiento en vivo solo funciona en este mismo teléfono. El pedido se envía a la cocina por WhatsApp.'; }
+
+function pintarMenu() {
+  $('#menu').innerHTML = CFG.menu.map(m => `<div class="plato"><b>${m.emoji}</b><div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><strong>${colones(m.p)}</strong></div>
+    <div class="cant"><button data-q="-1" data-id="${m.id}" aria-label="Quitar ${esc(m.n)}">−</button><span>${carrito[m.id] || 0}</span><button data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button></div></div>`).join('');
+  $('#total').textContent = colones(totalDe(items()));
+}
+const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
+$('#menu').onclick = e => {
+  const b = e.target.closest('button[data-q]'); if (!b) return;
+  carrito[b.dataset.id] = Math.max(0, Math.min(20, (carrito[b.dataset.id] || 0) + Number(b.dataset.q)));
+  pintarMenu();
+};
+
+function pintarZona() {
+  if (mapa) {
+    mCocina?.remove(); circulo?.remove(); mYo?.remove();
+    mCocina = marca(mapa, cocina, '#e4572e', 'Cocina');
+    circulo = L.circle([cocina.lat, cocina.lng], { radius: CFG.radioKm * 1000, color: '#e4572e', fillOpacity: .07 }).addTo(mapa);
+    if (ubic) mYo = marca(mapa, ubic, '#1e88e5', 'Usted');
+    mapa.fitBounds(circulo.getBounds());
+  }
+  if (!ubic) return;
+  const d = km(cocina, ubic), dentro = d <= CFG.radioKm;
+  $('#dist').className = 'nota ' + (dentro ? 'ok' : 'mal');
+  $('#dist').textContent = dentro ? `✅ Está a ${d.toFixed(1)} km: envío gratis.` : `❌ Está a ${d.toFixed(1)} km: fuera de la zona de ${CFG.radioKm} km.`;
+}
+$('#gps').onclick = async () => {
+  $('#dist').textContent = 'Buscando su ubicación…';
+  try { ubic = await ubicar(); pintarZona(); }
+  catch { $('#dist').textContent = 'No se pudo leer el GPS. Puede pedir igual: la cocina confirmará por WhatsApp si está en la zona.'; }
+};
+
+const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resumen(p.items), `Total: ${colones(totalDe(p.items))} (${p.pago})`,
+  `Nombre: ${p.nombre} · ${p.telefono}`, `Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
+  punto(p.ubic) ? `Ubicación: https://maps.google.com/?q=${p.ubic.lat},${p.ubic.lng}` : 'Ubicación GPS: no compartida'].filter(Boolean).join('\n');
+
+$('#form').onsubmit = async e => {
+  e.preventDefault();
+  if (!totalDe(items())) return alert('Agregue al menos un producto.');
+  if (ubic && km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
+  const p = { creado: Date.now(), estado: 'recibido', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
+  if (ubic) p.ubic = ubic;
+  $('#pedir').disabled = true;
+  try {
+    const id = await DB.crearPedido(p);
+    localStorage.setItem('lsf_mio', id);
+    seguir(id);
+    scrollTo(0, 0);
+  } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
+  $('#pedir').disabled = false;
+};
+
+/* ---------- Seguimiento en vivo ---------- */
+function seguir(id) {
+  sueltos.forEach(f => f()); sueltos = [];
+  $('#vistaPedido').hidden = true;
+  const v = $('#vistaSeguir'); v.hidden = false;
+  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><ol id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p>
+    <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
+    <div class="tarjeta"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
+    <div class="tarjeta"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
+    <button class="sec" id="otro">Hacer otro pedido</button>`;
+  $('#otro').onclick = () => { localStorage.removeItem('lsf_mio'); location.reload(); };
+  const m = crearMapa($('#mapaRep'), cocina); let mRep, mCasa;
+  sueltos.push(DB.verPedido(id, p => {
+    if (!p) return;
+    const actual = ESTADOS.indexOf(p.estado);
+    $('#pasos').innerHTML = p.estado === 'cancelado' ? `<li class="on">${TXT.cancelado}</li>` : ESTADOS.map((s, i) => `<li class="${i <= actual ? 'on' : ''}">${TXT[s]}</li>`).join('');
+    $('#detalle').textContent = `${resumen(p.items)} · ${colones(totalDe(p.items))}`;
+    $('#pago').textContent = p.pago === 'SINPE Móvil' && CFG.sinpe ? `SINPE Móvil al ${CFG.sinpe}` : `Pago: ${p.pago}`;
+    const w = $('#waPedido');
+    if (CFG.whatsapp) w.href = wa(CFG.whatsapp, textoPedido(id, p));
+    else { w.textContent = 'Falta configurar el WhatsApp del negocio'; w.removeAttribute('href'); }
+    if (!m) return;
+    if (punto(p.ubic) && !mCasa) { mCasa = marca(m, p.ubic, '#1e88e5', 'Usted'); m.setView([p.ubic.lat, p.ubic.lng], 14); }
+    const r = punto(p.rep);
+    if (r) {
+      mRep ? mRep.setLatLng([r.lat, r.lng]) : mRep = marca(m, r, '#2e9e5b', '🛵 Repartidor');
+      m.panTo([r.lat, r.lng]);
+      $('#rep').textContent = punto(p.ubic) ? `Está a ${km(r, p.ubic).toFixed(1)} km de usted.` : 'Va en camino.';
+    } else { mRep?.remove(); mRep = null; }
+  }));
+  sueltos.push(DB.verChat(id, c => pintarChat(v.querySelector('.chat'), c, 'cliente')));
+}
+
+mapa = crearMapa($('#mapa'), cocina);
+pintarMenu();
+pintarZona();
+DB.verCocina(c => { cocina = c; pintarZona(); });
+const mio = localStorage.getItem('lsf_mio');
+if (mio) seguir(mio);

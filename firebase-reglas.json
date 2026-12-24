@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "staff": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
+    "config": { ".read": true, ".write": "auth != null && root.child('staff/' + auth.uid).val() === true" },
+    "pedidos": {
+      ".read": "auth != null && root.child('staff/' + auth.uid).val() === true",
+      "$id": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid",
+        ".write": "auth != null && (root.child('staff/' + auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('estado').val() === 'recibido' && !newData.child('rep').exists()))",
+        ".validate": "newData.hasChildren(['uid','creado','estado','nombre','telefono','senas','pago','items'])",
+        "uid": { ".validate": "newData.isString()" },
+        "creado": { ".validate": "newData.isNumber()" },
+        "estado": { ".validate": "newData.val().matches(/^(recibido|cocinando|listo|en_camino|entregado|cancelado)$/)" },
+        "nombre": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "telefono": { ".validate": "newData.isString() && newData.val().length <= 9" },
+        "senas": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "nota": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "pago": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "items": { "$item": { ".validate": "newData.hasChildren(['q'])", "q": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20" }, "$o": { ".validate": false } } },
+        "ubic": { ".validate": "newData.hasChildren(['lat','lng'])", "lat": { ".validate": "newData.isNumber()" }, "lng": { ".validate": "newData.isNumber()" }, "$o": { ".validate": false } },
+        "rep": { ".validate": "newData.hasChildren(['lat','lng'])", "lat": { ".validate": "newData.isNumber()" }, "lng": { ".validate": "newData.isNumber()" }, "$o": { ".validate": false } },
+        "$otro": { ".validate": false }
+      }
+    },
+    "chat": {
+      "$id": {
+        ".read": "auth != null && (root.child('staff/' + auth.uid).val() === true || root.child('pedidos/' + $id + '/uid').val() === auth.uid)",
+        "$msg": {
+          ".write": "auth != null && !data.exists() && (root.child('staff/' + auth.uid).val() === true || (root.child('pedidos/' + $id + '/uid').val() === auth.uid && newData.child('de').val() === 'cliente'))",
+          ".validate": "newData.hasChildren(['de','texto','t'])",
+          "de": { ".validate": "newData.val().matches(/^(cliente|cocina|repartidor)$/)" },
+          "texto": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300" },
+          "t": { ".validate": "newData.isNumber()" },
+          "$o": { ".validate": false }
+        }
+      }
+    }
+  }
+}
