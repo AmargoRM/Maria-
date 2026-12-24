@@ -4,9 +4,9 @@ window.CFG = {
   lema: "Cocina oculta, sabor tico",
 
   // WhatsApp del negocio: 506 + 8 dígitos, sin espacios. Ejemplo: "50688887777"
-  whatsapp: "",
+  whatsapp: "50687962577",
   // Número de SINPE Móvil. Ejemplo: "8888-7777"
-  sinpe: "",
+  sinpe: "8796-2577",
 
   // Punto APROXIMADO de Santa Gertrudis Sur. Se corrige desde el panel de cocina.
   cocina: { lat: 10.0500, lng: -84.3050 },
