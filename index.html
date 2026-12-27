@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f9d76">
 <title>Todo a 1500 · Envío gratis en Santa Gertrudis</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<header><h1>🍔 <span id="nombre"></span></h1><p id="lema"></p><p class="gratis">🛵 Envío GRATIS a 5 km de Santa Gertrudis Sur, Grecia</p></header>
+<header><h1><span id="nombre"></span></h1><p id="lema"></p><p class="gratis">🛵 Envío GRATIS a 5 km de Santa Gertrudis Sur, Grecia</p></header>
 <p class="aviso" id="aviso" hidden></p>
 <main>
-  <div class="tarjeta">
-    <h2>📍 Llegar a la cocina</h2>
-    <p id="direccion"></p>
-    <div class="fila"><a class="btn sec" id="waze" target="_blank" rel="noopener">Abrir en Waze</a><a class="btn sec" id="gmaps" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
-  </div>
   <section id="vistaPedido">
-    <h2>Menú</h2>
+    <h2 class="titulo">¿Qué se le antoja?</h2>
     <div id="menu"></div>
+    <a id="barra" href="#form" hidden></a>
     <form id="form" class="tarjeta">
       <h2>Su entrega</h2>
       <button type="button" id="gps" class="sec">📍 Usar mi ubicación</button>
@@ -33,6 +30,11 @@
     </form>
   </section>
   <section id="vistaSeguir" hidden></section>
+  <div class="tarjeta">
+    <h2>📍 Llegar a la cocina</h2>
+    <p id="direccion"></p>
+    <div class="fila"><a class="btn sec" id="waze" target="_blank" rel="noopener">Abrir en Waze</a><a class="btn sec" id="gmaps" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
+  </div>
 </main>
 <footer class="vivo"><a href="cocina.html">Cocina</a> · <a href="repartidor.html">Repartidor</a></footer>
 <script src="vendor/leaflet.js"></script>

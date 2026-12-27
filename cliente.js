@@ -24,6 +24,9 @@ function pintarMenu() {
 function pintarTotal() {
   document.querySelectorAll('[data-n]').forEach(s => s.textContent = carrito[s.dataset.n] || 0);
   $('#total').textContent = colones(totalDe(items()));
+  const n = Object.values(carrito).reduce((a, q) => a + q, 0), barra = $('#barra');
+  barra.hidden = !n;
+  barra.textContent = `🛒 Ver mi pedido (${n}) · ${colones(totalDe(items()))}`;
 }
 const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
 $('#menu').onclick = e => {
@@ -97,7 +100,7 @@ function seguir(id) {
     $('#pasos').innerHTML = p.estado === 'cancelado' ? `<li class="on">${TXT.cancelado}</li>` : ESTADOS.map((s, i) => `<li class="${i <= actual ? 'on' : ''}">${TXT[s]}</li>`).join('');
     $('#detalle').textContent = `${resumen(p.items)} · ${colones(totalDe(p.items))}`;
     $('#pago').textContent = p.pago === 'SINPE Móvil' && CFG.sinpe ? `SINPE Móvil al ${CFG.sinpe}` : `Pago: ${p.pago}`;
-    $('#estadoPago').className = 'nota' + (p.pagado ? ' ok' : '');
+    $('#estadoPago').classList.toggle('ok', !!p.pagado);
     $('#estadoPago').textContent = p.pagado ? '✅ Pago recibido' : p.ref ? `Comprobante ${p.ref} enviado. Falta que lo confirmen.` : 'Pago pendiente';
     $('#fRef').hidden = !!(p.pagado || p.ref || p.pago !== 'SINPE Móvil' || p.estado === 'cancelado');
     const w = $('#waPedido');
