@@ -10,7 +10,9 @@ La persona dueña no programa. Responder en español, directo, sin pedirle pasos
 
 ## Estado
 - Funciona solo por WhatsApp. Seguimiento en vivo, chat y pagos en la web están listos pero requieren Firebase (ver README).
-- Pendiente: rediseño (la persona rechazó el actual), botón de regresar, fotos realistas y logo en lugar de los dibujos.
+- Rediseño tipo app con botón Volver: hecho.
+- Fotos generadas con IA en 5 platos; patacones, empanada y gaseosa usan dibujo. La persona pidió no generar más fotos.
+- Las comidas son básicas y baratas: nada de imágenes ni diseño "gourmet".
 
 ## Pruebas
 No hay pruebas en la repo. Probar con Playwright el pedido completo antes de subir.

@@ -3,7 +3,6 @@ const carrito = {};
 let ubic = null, cocina = CFG.cocina, mapa, mCocina, circulo, mYo, sueltos = [];
 
 $('#nombre').textContent = CFG.nombre;
-$('#lema').textContent = CFG.lema;
 $('#direccion').textContent = CFG.direccion;
 const busca = encodeURIComponent(CFG.buscarEnMapa);
 $('#waze').href = `https://waze.com/ul?q=${busca}&navigate=yes`;
@@ -11,30 +10,72 @@ $('#gmaps').href = `https://www.google.com/maps/search/?api=1&query=${busca}`;
 // Sin Firebase todo pasa por WhatsApp: se oculta lo que necesita conexión en vivo (clase "vivo").
 if (!DB.real) document.body.classList.add('solo-wa');
 
+const plato = id => CFG.menu.find(m => m.id === id);
+const cantidad = (m, extra = '') => `<div class="cant ${extra}"><button type="button" data-q="-1" data-id="${m.id}" aria-label="Quitar ${esc(m.n)}">−</button><span data-n="${m.id}">${carrito[m.id] || 0}</span><button type="button" data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button></div>`;
+
 function pintarMenu() {
-  $('#menu').innerHTML = CFG.menu.map(m => `<div class="plato">
-    ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy">` : ''}
-    <div class="info"><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
-    ${m.ing ? `<details><summary>Ver más</summary><p><b>Ingredientes:</b> ${esc(m.ing)}</p><p>¿Tiene alguna alergia? Consulte antes de pedir.</p></details>` : ''}
-    <div class="compra"><strong>${colones(m.p)}</strong>
-    <div class="cant"><button data-q="-1" data-id="${m.id}" aria-label="Quitar ${esc(m.n)}">−</button><span data-n="${m.id}">0</span><button data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button></div></div></div></div>`).join('');
+  $('#menu').innerHTML = CFG.menu.map(m => `<article class="plato">
+    <div class="foto"><img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy"><button type="button" class="mas" data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button><span class="llevo" data-badge="${m.id}" hidden></span></div>
+    <h3>${esc(m.n)}</h3><strong>${colones(m.p)}</strong>
+    <button type="button" class="ver" data-ver="${m.id}">Ver más</button></article>`).join('');
   pintarTotal();
 }
-// Solo se actualizan los números, para que "Ver más" no se cierre al agregar.
+
+function abrirFicha(id) {
+  const m = plato(id), f = $('#ficha');
+  f.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar">✕</button><img src="${esc(m.img)}" alt="${esc(m.n)}">
+    <div class="cuerpo"><h2>${esc(m.n)}</h2><p class="nota">${esc(m.d)}</p><h3>Ingredientes</h3><p>${esc(m.ing)}</p>
+    <p class="nota">¿Tiene alguna alergia? Consulte antes de pedir. Imagen ilustrativa.</p>
+    <div class="compra"><strong>${colones(m.p)}</strong>${cantidad(m)}</div><button type="button" class="principal cerrar-listo">Listo</button></div>`;
+  f.showModal();
+}
+
+// Carrito de la pantalla "Su pedido".
+function pintarCarrito() {
+  const l = lineas(items());
+  $('#carrito').innerHTML = l.length ? l.map(i => `<div class="linea"><img src="${esc(i.img)}" alt=""><div><b>${esc(i.n)}</b><small>${colones(i.p * i.q)}</small></div>${cantidad(i)}</div>`).join('')
+    : '<p class="nota">Todavía no hay nada. <a href="#menu">Ver el menú</a></p>';
+}
+
+// Solo se actualizan los números, sin redibujar la pantalla.
 function pintarTotal() {
   document.querySelectorAll('[data-n]').forEach(s => s.textContent = carrito[s.dataset.n] || 0);
-  $('#total').textContent = colones(totalDe(items()));
-  const n = Object.values(carrito).reduce((a, q) => a + q, 0), barra = $('#barra');
-  barra.hidden = !n;
-  const falta = CFG.minimo - totalDe(items());
-  barra.textContent = falta > 0 ? `🛒 Faltan ${colones(falta)} para el pedido mínimo` : `🛒 Ver mi pedido (${n}) · ${colones(totalDe(items()))}`;
+  document.querySelectorAll('[data-badge]').forEach(s => { s.textContent = carrito[s.dataset.badge] || ''; s.hidden = !carrito[s.dataset.badge]; });
+  const total = totalDe(items()), n = Object.values(carrito).reduce((a, q) => a + q, 0), falta = CFG.minimo - total;
+  $('#total').textContent = colones(total);
+  $('#barra').hidden = !n;
+  $('#barra').innerHTML = `<span>Ver pedido (${n})</span><span>${falta > 0 ? 'Faltan ' + colones(falta) : colones(total)}</span>`;
 }
 const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
-$('#menu').onclick = e => {
-  const b = e.target.closest('button[data-q]'); if (!b) return;
-  carrito[b.dataset.id] = Math.max(0, Math.min(20, (carrito[b.dataset.id] || 0) + Number(b.dataset.q)));
+document.addEventListener('click', e => {
+  const ver = e.target.closest('[data-ver]');
+  if (ver) return abrirFicha(ver.dataset.ver);
+  if (e.target.closest('.cerrar, .cerrar-listo') || e.target === $('#ficha')) return $('#ficha').close();
+  const q = e.target.closest('button[data-q]'); if (!q) return;
+  const id = q.dataset.id;
+  carrito[id] = Math.max(0, Math.min(20, (carrito[id] || 0) + Number(q.dataset.q)));
   pintarTotal();
-};
+  if (q.closest('#carrito') && !carrito[id]) pintarCarrito();
+});
+
+/* ---------- Pantallas: el botón "atrás" del teléfono también funciona ---------- */
+let siguiendo = null;
+function irA() {
+  let v = location.hash.slice(1);
+  const mio = localStorage.getItem('lsf_mio');
+  if (v === 'seguir' && !mio) v = 'menu';
+  if (v !== 'pedido' && v !== 'seguir') v = 'menu';
+  $('#ficha').close();
+  $('#vistaMenu').hidden = v !== 'menu';
+  $('#vistaPedido').hidden = v !== 'pedido';
+  $('#vistaSeguir').hidden = v !== 'seguir';
+  $('#atras').hidden = v === 'menu';
+  $('#ultimo').hidden = !mio;
+  if (v === 'pedido') { pintarCarrito(); mapa?.invalidateSize(); pintarZona(); }
+  if (v === 'seguir' && siguiendo !== mio) seguir(mio);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', irA);
 
 function pintarZona() {
   if (mapa) {
@@ -72,8 +113,9 @@ $('#form').onsubmit = async e => {
     localStorage.setItem('lsf_mio', id);
     // Este teléfono recuerda al cliente para el próximo pedido.
     localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: p.senas }));
-    seguir(id);
-    scrollTo(0, 0);
+    for (const k in carrito) delete carrito[k];
+    pintarTotal();
+    location.hash = 'seguir';
     if (!DB.real && CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
   } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
   $('#pedir').disabled = false;
@@ -82,20 +124,19 @@ $('#form').onsubmit = async e => {
 /* ---------- Seguimiento en vivo ---------- */
 function seguir(id) {
   sueltos.forEach(f => f()); sueltos = [];
-  $('#vistaPedido').hidden = true;
-  const v = $('#vistaSeguir'); v.hidden = false;
+  siguiendo = id;
+  const v = $('#vistaSeguir');
   v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p class="solo">Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí. Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
     <form class="vivo" id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
     <div class="tarjeta vivo"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
     <div class="tarjeta vivo"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
-    <button class="sec" id="otro">Hacer otro pedido</button>`;
-  $('#otro').onclick = () => { localStorage.removeItem('lsf_mio'); location.reload(); };
+    <a class="btn sec ancho" href="#menu">Volver al menú</a>`;
   $('#fRef').onsubmit = e => {
     e.preventDefault();
     DB.actualizar(id, { ref: $('#ref').value.trim() }).catch(() => alert('No se pudo enviar el comprobante.'));
   };
-  const m = crearMapa($('#mapaRep'), cocina); let mRep, mCasa;
+  const m = DB.real ? crearMapa($('#mapaRep'), cocina) : null; let mRep, mCasa;
   sueltos.push(DB.verPedido(id, p => {
     if (!p) return;
     const actual = ESTADOS.indexOf(p.estado);
@@ -126,5 +167,4 @@ mapa = crearMapa($('#mapa'), cocina);
 pintarMenu();
 pintarZona();
 DB.verCocina(c => { cocina = c; pintarZona(); });
-const mio = localStorage.getItem('lsf_mio');
-if (mio) seguir(mio);
+irA();

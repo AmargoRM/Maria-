@@ -2,41 +2,61 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f9d76">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>Todo a 1500 · Envío gratis en Santa Gertrudis</title>
+<link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
-<body>
-<header><h1><span id="nombre"></span></h1><p id="lema"></p><p class="gratis">🛵 Envío GRATIS a 5 km de Santa Gertrudis Sur, Grecia</p></header>
-<p class="aviso" id="aviso" hidden></p>
+<body class="cliente">
+<nav class="top">
+  <a class="marca" href="#menu"><img src="logo.svg" alt=""><span><b id="nombre"></b><small>Santa Gertrudis Sur, Grecia</small></span></a>
+  <a class="atras" id="atras" href="#menu" hidden>← Volver</a>
+</nav>
 <main>
-  <section id="vistaPedido">
-    <h2 class="titulo">¿Qué se le antoja?</h2>
-    <p class="nota">Pedido mínimo: ₡3000.</p>
+  <section id="vistaMenu">
+    <div class="portada">
+      <img src="fotos/burger.jpg" alt="">
+      <div><h1>Todo a ₡1500</h1><p>Comida rápida tica, hecha al momento.</p></div>
+    </div>
+    <div class="datos-envio"><span><b>Envío gratis</b>a 5 km</span><span><b>Mínimo</b>₡3000</span><span><b>Pago</b>SINPE o efectivo</span></div>
+    <a class="ultimo" id="ultimo" href="#seguir" hidden>Ver mi último pedido →</a>
+    <h2 class="titulo">Menú</h2>
     <div id="menu"></div>
-    <a id="barra" href="#form" hidden></a>
-    <form id="form" class="tarjeta">
-      <h2>Su entrega</h2>
-      <button type="button" id="gps" class="sec">📍 Usar mi ubicación</button>
-      <p id="dist" class="nota">Obligatorio: la entrega se hace en el punto GPS. Pida estando en el lugar donde va a recibir.</p>
-      <div id="mapa" class="mapa"></div>
-      <label>Nombre<input id="fNombre" maxlength="40" required autocomplete="name"></label>
-      <label>WhatsApp (8 dígitos)<input id="fTel" inputmode="numeric" pattern="[0-9]{4}[ -]?[0-9]{4}" required autocomplete="tel-national"></label>
-      <label>Señas de la casa<textarea id="fSenas" maxlength="200" required placeholder="Ej.: 100 m sur de la iglesia, portón negro"></textarea></label>
-      <label>Nota para la cocina<input id="fNota" maxlength="200" placeholder="Sin cebolla…"></label>
-      <label>Pago<select id="fPago"><option>Efectivo</option><option>SINPE Móvil</option></select></label>
-      <button id="pedir">Pedir <span id="total"></span></button>
+    <div class="tarjeta llegar">
+      <h2>Llegar a la cocina</h2>
+      <p id="direccion" class="nota"></p>
+      <div class="fila"><a class="btn sec" id="waze" target="_blank" rel="noopener">Waze</a><a class="btn sec" id="gmaps" target="_blank" rel="noopener">Google Maps</a></div>
+    </div>
+    <a id="barra" href="#pedido" hidden></a>
+  </section>
+
+  <section id="vistaPedido" hidden>
+    <h1 class="pantalla">Su pedido</h1>
+    <div class="tarjeta" id="carrito"></div>
+    <form id="form">
+      <div class="tarjeta">
+        <h2>¿Dónde lo entregamos?</h2>
+        <button type="button" id="gps" class="sec ancho">📍 Usar mi ubicación</button>
+        <p id="dist" class="nota">Obligatorio: la entrega se hace en el punto GPS. Pida estando en el lugar donde va a recibir.</p>
+        <div id="mapa" class="mapa"></div>
+        <label>Señas de la casa<textarea id="fSenas" maxlength="200" required placeholder="Ej.: 100 m sur de la iglesia, portón negro"></textarea></label>
+      </div>
+      <div class="tarjeta">
+        <h2>Sus datos</h2>
+        <label>Nombre<input id="fNombre" maxlength="40" required autocomplete="name"></label>
+        <label>WhatsApp (8 dígitos)<input id="fTel" inputmode="numeric" pattern="[0-9]{4}[ -]?[0-9]{4}" required autocomplete="tel-national"></label>
+        <label>Nota para la cocina<input id="fNota" maxlength="200" placeholder="Sabor de la gaseosa, sin cebolla…"></label>
+        <label>Forma de pago<select id="fPago"><option>Efectivo</option><option>SINPE Móvil</option></select></label>
+      </div>
+      <button id="pedir" class="principal">Pedir por WhatsApp · <span id="total"></span></button>
     </form>
   </section>
+
   <section id="vistaSeguir" hidden></section>
-  <div class="tarjeta">
-    <h2>📍 Llegar a la cocina</h2>
-    <p id="direccion"></p>
-    <div class="fila"><a class="btn sec" id="waze" target="_blank" rel="noopener">Abrir en Waze</a><a class="btn sec" id="gmaps" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
-  </div>
 </main>
+<dialog id="ficha"></dialog>
 <footer class="vivo"><a href="cocina.html">Cocina</a> · <a href="repartidor.html">Repartidor</a></footer>
 <script src="vendor/leaflet.js"></script>
 <script src="config.js"></script>
