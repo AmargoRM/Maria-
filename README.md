@@ -1,6 +1,6 @@
-# La Soda Fantasma
+# Todo a 1500
 
-Cocina oculta de comida rápida tica. Envío gratis a 5 km de Santa Gertrudis Sur, Grecia.
+Comida rápida tica, todo a ₡1500. Envío gratis a 5 km de Santa Gertrudis Sur, Grecia.
 
 | Pantalla | Archivo | Quién la usa |
 |---|---|---|

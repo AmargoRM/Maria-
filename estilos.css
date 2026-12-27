@@ -1,6 +1,9 @@
 :root { --fondo:#14110f; --caja:#221d1a; --texto:#f6efe8; --gris:#b9aca1; --fuego:#ff6b35; --verde:#25a35a; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
+.solo { display:none; }
+.solo-wa .solo { display:block; }
+.solo-wa .vivo { display:none !important; }
 body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.45 system-ui,sans-serif; }
 header { text-align:center; padding:20px 16px 8px; }
 header h1 { margin:0; color:var(--fuego); }

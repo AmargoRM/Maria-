@@ -8,7 +8,8 @@ $('#direccion').textContent = CFG.direccion;
 const busca = encodeURIComponent(CFG.buscarEnMapa);
 $('#waze').href = `https://waze.com/ul?q=${busca}&navigate=yes`;
 $('#gmaps').href = `https://www.google.com/maps/search/?api=1&query=${busca}`;
-if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: el seguimiento en vivo solo funciona en este mismo teléfono. El pedido se envía a la cocina por WhatsApp.'; }
+// Sin Firebase todo pasa por WhatsApp: se oculta lo que necesita conexión en vivo (clase "vivo").
+if (!DB.real) document.body.classList.add('solo-wa');
 
 function pintarMenu() {
   $('#menu').innerHTML = CFG.menu.map(m => `<div class="plato">
@@ -68,6 +69,7 @@ $('#form').onsubmit = async e => {
     localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: p.senas }));
     seguir(id);
     scrollTo(0, 0);
+    if (!DB.real && CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
   } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
   $('#pedir').disabled = false;
 };
@@ -77,11 +79,11 @@ function seguir(id) {
   sueltos.forEach(f => f()); sueltos = [];
   $('#vistaPedido').hidden = true;
   const v = $('#vistaSeguir'); v.hidden = false;
-  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><ol id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p id="estadoPago"></p>
-    <form id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
+  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p class="solo">Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí. Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
+    <form class="vivo" id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
-    <div class="tarjeta"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
-    <div class="tarjeta"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
+    <div class="tarjeta vivo"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
+    <div class="tarjeta vivo"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
     <button class="sec" id="otro">Hacer otro pedido</button>`;
   $('#otro').onclick = () => { localStorage.removeItem('lsf_mio'); location.reload(); };
   $('#fRef').onsubmit = e => {
