@@ -17,5 +17,8 @@ La persona dueña no programa. Responder en español, directo, sin pedirle pasos
 - Fotos generadas con IA en 5 platos; patacones, empanada y gaseosa usan dibujo. La persona pidió no generar más fotos.
 - Las comidas son básicas y baratas: nada de imágenes ni diseño "gourmet".
 
+## Al publicar
+Subir el número `?v=` en los tres `.html` cada vez que cambie un `.js` o `.css`. Sin eso el celular mezcla la página nueva con archivos viejos guardados y el menú sale vacío (pasó el 2026-12-27).
+
 ## Pruebas
 No hay pruebas en la repo. El seguimiento en vivo se probó completo con el emulador de Firebase (cliente, cocina, repartidor, pago y chat): funciona, solo falta la cuenta real. Probar con Playwright el pedido completo antes de subir.

@@ -36,3 +36,6 @@ Con Firebase conectado, el pedido entra al panel de cocina y además se abre Wha
 
 ## Para desconectarlo
 Vuelva a poner `const firebaseConfig = null;`. La página sigue funcionando por WhatsApp.
+
+## Cada vez que cambie algo
+En `index.html`, `cocina.html` y `repartidor.html`, suba el número de `?v=3` a `?v=4`, luego `?v=5`, y así. Eso obliga a los celulares a bajar los archivos nuevos. Si no lo hace, durante unos minutos algunos clientes pueden ver el menú vacío.
