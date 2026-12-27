@@ -9,8 +9,9 @@ $('#titular').textContent = `Todo a ₡${CFG.precio}`;
 $('#minimo').textContent = textoMinimo;
 $('#direccion').textContent = CFG.direccion;
 const busca = encodeURIComponent(CFG.buscarEnMapa);
-$('#waze').href = `https://waze.com/ul?q=${busca}&navigate=yes`;
-$('#gmaps').href = `https://www.google.com/maps/search/?api=1&query=${busca}`;
+$('#direccionRetiro').textContent = CFG.direccion;
+document.querySelectorAll('[data-ir=waze]').forEach(a => a.href = `https://waze.com/ul?q=${busca}&navigate=yes`);
+document.querySelectorAll('[data-ir=gmaps]').forEach(a => a.href = `https://www.google.com/maps/search/?api=1&query=${busca}`);
 // Sin Firebase todo pasa por WhatsApp: se oculta lo que necesita conexión en vivo (clase "vivo").
 if (!DB.real) document.body.classList.add('solo-wa');
 
@@ -77,11 +78,22 @@ function irA() {
   $('#vistaSeguir').hidden = v !== 'seguir';
   $('#atras').hidden = v === 'menu';
   $('#ultimo').hidden = !mio;
-  if (v === 'pedido') { pintarCarrito(); mapa?.invalidateSize(); pintarZona(); }
+  if (v === 'pedido') { pintarCarrito(); pintarTipo(); }
   if (v === 'seguir' && siguiendo !== mio) seguir(mio);
   scrollTo(0, 0);
 }
 addEventListener('hashchange', irA);
+
+// Entrega pide GPS y señas; retiro no.
+const retira = () => $('#form').elements.tipo.value === 'retiro';
+function pintarTipo() {
+  const r = retira();
+  $('#datosRetiro').hidden = !r;
+  $('#datosEntrega').hidden = r;
+  $('#fSenas').disabled = r;
+  if (!r) { mapa?.invalidateSize(); pintarZona(); }
+}
+document.querySelectorAll('[name=tipo]').forEach(i => i.onchange = pintarTipo);
 
 function pintarZona() {
   if (mapa) {
@@ -103,22 +115,22 @@ $('#gps').onclick = async () => {
 };
 
 const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resumen(p.items), `Total: ${colones(totalDe(p.items))} (${p.pago})`,
-  `Nombre: ${p.nombre} · ${p.telefono}`, `Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
-  punto(p.ubic) ? `Ubicación: https://maps.google.com/?q=${p.ubic.lat},${p.ubic.lng}` : 'Ubicación GPS: no compartida'].filter(Boolean).join('\n');
+  `Nombre: ${p.nombre} · ${p.telefono}`, esRetiro(p) ? '*RETIRO EN EL LOCAL*' : `*ENTREGA* · Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
+  !esRetiro(p) && (punto(p.ubic) ? `Ubicación: https://maps.google.com/?q=${p.ubic.lat},${p.ubic.lng}` : 'Ubicación GPS: no compartida')].filter(Boolean).join('\n');
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
   if (faltan()) return alert(`El pedido mínimo es de ${textoMinimo}.${CFG.bebidaCuenta ? '' : ' La gaseosa se cobra aparte y no cuenta.'}`);
-  if (!ubic) { $('#gps').scrollIntoView({ block: 'center' }); return alert('Toque "Usar mi ubicación" para enviarnos el punto de entrega. Si no funciona, active el GPS y permita la ubicación.'); }
-  if (km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
-  const p = { creado: Date.now(), estado: 'recibido', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
-  p.ubic = ubic;
+  if (!retira() && !ubic) { $('#gps').scrollIntoView({ block: 'center' }); return alert('Toque "Usar mi ubicación" para enviarnos el punto de entrega. Si no funciona, active el GPS y permita la ubicación.'); }
+  if (!retira() && km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
+  const p = { creado: Date.now(), estado: 'recibido', tipo: retira() ? 'retiro' : 'entrega', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: retira() ? 'Retira en el local' : $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
+  if (!retira()) p.ubic = ubic;
   $('#pedir').disabled = true;
   try {
     const id = await DB.crearPedido(p);
     localStorage.setItem('lsf_mio', id);
     // Este teléfono recuerda al cliente para el próximo pedido.
-    localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: p.senas }));
+    localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: $('#fSenas').value.trim() }));
     for (const k in carrito) delete carrito[k];
     pintarTotal();
     location.hash = 'seguir';
@@ -135,8 +147,8 @@ function seguir(id) {
   v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p class="solo">Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí. Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
     <form class="vivo" id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
-    <div class="tarjeta vivo"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
-    <div class="tarjeta vivo"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
+    <div class="tarjeta vivo" id="cajaRep"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
+    <div class="tarjeta vivo"><h2>Chat con la soda</h2>${htmlChat(id, 'cliente')}</div>
     <a class="btn sec ancho" href="#menu">Volver al menú</a>`;
   $('#fRef').onsubmit = e => {
     e.preventDefault();
@@ -145,8 +157,9 @@ function seguir(id) {
   const m = DB.real ? crearMapa($('#mapaRep'), cocina) : null; let mRep, mCasa;
   sueltos.push(DB.verPedido(id, p => {
     if (!p) return;
-    const actual = ESTADOS.indexOf(p.estado);
-    $('#pasos').innerHTML = p.estado === 'cancelado' ? `<li class="on">${TXT.cancelado}</li>` : ESTADOS.map((s, i) => `<li class="${i <= actual ? 'on' : ''}">${TXT[s]}</li>`).join('');
+    const pasos = pasosDe(p), actual = pasos.indexOf(p.estado);
+    $('#cajaRep').hidden = esRetiro(p);
+    $('#pasos').innerHTML = p.estado === 'cancelado' ? `<li class="on">${TXT.cancelado}</li>` : pasos.map((s, i) => `<li class="${i <= actual ? 'on' : ''}">${textoEstado(p, s)}</li>`).join('');
     $('#detalle').textContent = `${resumen(p.items)} · ${colones(totalDe(p.items))}`;
     $('#pago').textContent = p.pago === 'SINPE Móvil' && CFG.sinpe ? `SINPE Móvil al ${CFG.sinpe}` : `Pago: ${p.pago}`;
     $('#estadoPago').classList.toggle('ok', !!p.pagado);

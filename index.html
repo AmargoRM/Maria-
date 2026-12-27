@@ -20,14 +20,14 @@
       <img src="fotos/burger.jpg" alt="">
       <div><h1 id="titular"></h1><p>Comida rápida tica, hecha al momento.</p></div>
     </div>
-    <div class="datos-envio"><span><b>Envío gratis</b>a 5 km</span><span><b>Mínimo</b><i id="minimo"></i></span><span><b>Pago</b>SINPE o efectivo</span></div>
+    <div class="datos-envio"><span><b>Envío gratis</b>a 5 km, o retiro</span><span><b>Mínimo</b><i id="minimo"></i></span><span><b>Pago</b>SINPE o efectivo</span></div>
     <a class="ultimo" id="ultimo" href="#seguir" hidden>Ver mi último pedido →</a>
     <h2 class="titulo">Menú</h2>
     <div id="menu"></div>
     <div class="tarjeta llegar">
       <h2>Llegar a la cocina</h2>
       <p id="direccion" class="nota"></p>
-      <div class="fila"><a class="btn sec" id="waze" target="_blank" rel="noopener">Waze</a><a class="btn sec" id="gmaps" target="_blank" rel="noopener">Google Maps</a></div>
+      <div class="fila"><a class="btn sec" data-ir="waze" target="_blank" rel="noopener">Waze</a><a class="btn sec" data-ir="gmaps" target="_blank" rel="noopener">Google Maps</a></div>
     </div>
     <a id="barra" href="#pedido" hidden></a>
   </section>
@@ -36,7 +36,17 @@
     <h1 class="pantalla">Su pedido</h1>
     <div class="tarjeta" id="carrito"></div>
     <form id="form">
-      <div class="tarjeta">
+      <div class="tipo" role="radiogroup" aria-label="Entrega o retiro">
+        <label><input type="radio" name="tipo" value="entrega" checked><span>🛵 Entrega</span></label>
+        <label><input type="radio" name="tipo" value="retiro"><span>🛍️ Retiro en el local</span></label>
+      </div>
+      <div class="tarjeta" id="datosRetiro" hidden>
+        <h2>¿Dónde lo retira?</h2>
+        <p id="direccionRetiro"></p>
+        <p class="nota">Espere a que le avisemos que está listo antes de venir.</p>
+        <div class="fila"><a class="btn sec" data-ir="waze" target="_blank" rel="noopener">Waze</a><a class="btn sec" data-ir="gmaps" target="_blank" rel="noopener">Google Maps</a></div>
+      </div>
+      <div class="tarjeta" id="datosEntrega">
         <h2>¿Dónde lo entregamos?</h2>
         <button type="button" id="gps" class="sec ancho">📍 Usar mi ubicación</button>
         <p id="dist" class="nota">Obligatorio: la entrega se hace en el punto GPS. Pida estando en el lugar donde va a recibir.</p>

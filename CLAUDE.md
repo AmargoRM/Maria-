@@ -5,7 +5,7 @@ La persona dueña no programa. Responder en español, directo, sin pedirle pasos
 ## Decisiones tomadas
 - Comida a precio único y gaseosa de 600 ml (única bebida) a ₡1000; pedido mínimo: 2 comidas. Precios y mínimo se cambian solo en `config.js`.
 - Envío gratis a 5 km de Santa Gertrudis Sur (punto aproximado). Referencia: la iglesia.
-- GPS del cliente obligatorio. WhatsApp y SINPE: ver `config.js`.
+- El cliente elige entrega o retiro en el local. GPS obligatorio solo para entrega. WhatsApp y SINPE: ver `config.js`.
 - Publicada con GitHub Pages desde la rama `claude/sweet-bohr-ozza07`.
 
 ## Estado
