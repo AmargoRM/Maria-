@@ -52,7 +52,7 @@ function pintarZona() {
 $('#gps').onclick = async () => {
   $('#dist').textContent = 'Buscando su ubicación…';
   try { ubic = await ubicar(); pintarZona(); }
-  catch { $('#dist').textContent = 'No se pudo leer el GPS. Puede pedir igual: la cocina confirmará por WhatsApp si está en la zona.'; }
+  catch { $('#dist').textContent = 'No se pudo leer el GPS. Active la ubicación, permítala en el navegador y vuelva a intentar.'; }
 };
 
 const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resumen(p.items), `Total: ${colones(totalDe(p.items))} (${p.pago})`,
@@ -62,9 +62,10 @@ const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resum
 $('#form').onsubmit = async e => {
   e.preventDefault();
   if (totalDe(items()) < CFG.minimo) return alert(`El pedido mínimo es de ${colones(CFG.minimo)}.`);
-  if (ubic && km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
+  if (!ubic) { $('#gps').scrollIntoView({ block: 'center' }); return alert('Toque "Usar mi ubicación" para enviarnos el punto de entrega. Si no funciona, active el GPS y permita la ubicación.'); }
+  if (km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
   const p = { creado: Date.now(), estado: 'recibido', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
-  if (ubic) p.ubic = ubic;
+  p.ubic = ubic;
   $('#pedir').disabled = true;
   try {
     const id = await DB.crearPedido(p);
