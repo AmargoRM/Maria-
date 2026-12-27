@@ -9,7 +9,8 @@ La persona dueña no programa. Responder en español, directo, sin pedirle pasos
 - Publicada con GitHub Pages desde la rama `claude/sweet-bohr-ozza07`.
 
 ## Estado
-- Funciona solo por WhatsApp. Seguimiento en vivo, chat y pagos en la web están listos pero requieren Firebase (ver README).
+- Funciona solo por WhatsApp. Seguimiento en vivo, chat y pagos en la web están listos pero requieren Firebase. Se conecta en `firebase-config.js` (pasos en `ENTREGA.md`).
+- Amargo va a entregar la repo a otra persona: no vincular ningún Firebase suyo. Lo conecta quien la reciba.
 - Rediseño tipo app con botón Volver: hecho.
 - Fotos generadas con IA en 5 platos; patacones, empanada y gaseosa usan dibujo. La persona pidió no generar más fotos.
 - Las comidas son básicas y baratas: nada de imágenes ni diseño "gourmet".

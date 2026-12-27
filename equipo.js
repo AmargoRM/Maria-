@@ -98,5 +98,5 @@ $('#login').onsubmit = async e => {
   catch (err) { alert('No se pudo entrar: ' + err.message); }
 };
 
-if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: sin contraseña, y solo ve pedidos hechos en este mismo aparato.'; abrir(); }
+if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: sin contraseña, y solo ve pedidos hechos en este mismo aparato.' + (fbFalta.length ? ` Firebase no conectó: en firebase-config.js falta ${fbFalta.join(', ')}.` : ' Para activarlo, siga ENTREGA.md.'); abrir(); }
 else DB.sesionEquipo().then(si => si && abrir()).catch(console.warn);
