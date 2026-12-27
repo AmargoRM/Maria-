@@ -34,10 +34,8 @@ window.CFG = {
       img: "fotos/gallos.svg", ing: "Tortilla de maíz con picadillo de papa, salchichón o queso, y culantro." },
     { id: "empanada",   emoji: "🥟", n: "Empanada de queso",      d: "De maíz, recién frita",                       p: 1500,
       img: "fotos/empanada.svg", ing: "Masa de maíz y queso, frita en aceite." },
-    { id: "cas",        emoji: "🥤", n: "Fresco de cas",          d: "Natural, 350 ml",                             p: 1500,
-      img: "fotos/cas.svg", ing: "Cas, agua, azúcar y hielo." },
-    { id: "horchata",   emoji: "🥛", n: "Horchata",               d: "Natural, 350 ml",                             p: 1500,
-      img: "fotos/horchata.svg", ing: "Arroz, leche, canela, azúcar y hielo." },
+    { id: "gaseosa",    emoji: "🥤", n: "Gaseosa 600 ml",         d: "Escriba el sabor en la nota",                 p: 1500,
+      img: "fotos/gaseosa.svg", ing: "Bebida embotellada. Sabor según disponibilidad." },
   ],
 
   // Pegue aquí la configuración de Firebase (ver README). Con null funciona en MODO PRUEBA.
