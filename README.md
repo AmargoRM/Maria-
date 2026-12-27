@@ -1,6 +1,6 @@
 # Todo a 1500
 
-Comida rápida tica, todo a ₡1500. Envío gratis a 5 km de Santa Gertrudis Sur, Grecia.
+Comida rápida tica, toda a ₡1500; gaseosa de 600 ml a ₡1000. Pedido mínimo: 2 comidas. Envío gratis a 5 km de Santa Gertrudis Sur, Grecia.
 
 | Pantalla | Archivo | Quién la usa |
 |---|---|---|

@@ -3,6 +3,10 @@ const carrito = {};
 let ubic = null, cocina = CFG.cocina, mapa, mCocina, circulo, mYo, sueltos = [];
 
 $('#nombre').textContent = CFG.nombre;
+const textoMinimo = `${CFG.minimo} ${CFG.bebidaCuenta ? 'productos' : 'comidas'}`;
+document.title = `${CFG.nombre} · Envío gratis en Santa Gertrudis`;
+$('#titular').textContent = `Todo a ₡${CFG.precio}`;
+$('#minimo').textContent = textoMinimo;
 $('#direccion').textContent = CFG.direccion;
 const busca = encodeURIComponent(CFG.buscarEnMapa);
 $('#waze').href = `https://waze.com/ul?q=${busca}&navigate=yes`;
@@ -41,12 +45,14 @@ function pintarCarrito() {
 function pintarTotal() {
   document.querySelectorAll('[data-n]').forEach(s => s.textContent = carrito[s.dataset.n] || 0);
   document.querySelectorAll('[data-badge]').forEach(s => { s.textContent = carrito[s.dataset.badge] || ''; s.hidden = !carrito[s.dataset.badge]; });
-  const total = totalDe(items()), n = Object.values(carrito).reduce((a, q) => a + q, 0), falta = CFG.minimo - total;
+  const total = totalDe(items()), n = Object.values(carrito).reduce((a, q) => a + q, 0), falta = faltan();
   $('#total').textContent = colones(total);
   $('#barra').hidden = !n;
-  $('#barra').innerHTML = `<span>Ver pedido (${n})</span><span>${falta > 0 ? 'Faltan ' + colones(falta) : colones(total)}</span>`;
+  $('#barra').innerHTML = `<span>Ver pedido (${n})</span><span>${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltan'} ${falta} ${CFG.bebidaCuenta ? 'producto' : 'comida'}${falta === 1 ? '' : 's'}` : colones(total)}</span>`;
 }
 const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
+// Cuántos productos faltan para llegar al pedido mínimo.
+const faltan = () => Math.max(0, CFG.minimo - lineas(items()).filter(i => CFG.bebidaCuenta || !i.bebida).reduce((s, i) => s + i.q, 0));
 document.addEventListener('click', e => {
   const ver = e.target.closest('[data-ver]');
   if (ver) return abrirFicha(ver.dataset.ver);
@@ -102,7 +108,7 @@ const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resum
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
-  if (totalDe(items()) < CFG.minimo) return alert(`El pedido mínimo es de ${colones(CFG.minimo)}.`);
+  if (faltan()) return alert(`El pedido mínimo es de ${textoMinimo}.${CFG.bebidaCuenta ? '' : ' La gaseosa se cobra aparte y no cuenta.'}`);
   if (!ubic) { $('#gps').scrollIntoView({ block: 'center' }); return alert('Toque "Usar mi ubicación" para enviarnos el punto de entrega. Si no funciona, active el GPS y permita la ubicación.'); }
   if (km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
   const p = { creado: Date.now(), estado: 'recibido', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
