@@ -11,6 +11,7 @@ window.CFG = {
   // Punto APROXIMADO de Santa Gertrudis Sur. Se corrige desde el panel de cocina.
   cocina: { lat: 10.0500, lng: -84.3050 },
   radioKm: 5,
+  minimo: 3000, // pedido mínimo en colones
 
   // Cómo llegar. "buscarEnMapa" es lo que se busca en Waze y Google Maps.
   direccion: "Referencia: iglesia de Santa Gertrudis Sur, Grecia, Alajuela.",

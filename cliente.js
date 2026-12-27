@@ -26,7 +26,8 @@ function pintarTotal() {
   $('#total').textContent = colones(totalDe(items()));
   const n = Object.values(carrito).reduce((a, q) => a + q, 0), barra = $('#barra');
   barra.hidden = !n;
-  barra.textContent = `🛒 Ver mi pedido (${n}) · ${colones(totalDe(items()))}`;
+  const falta = CFG.minimo - totalDe(items());
+  barra.textContent = falta > 0 ? `🛒 Faltan ${colones(falta)} para el pedido mínimo` : `🛒 Ver mi pedido (${n}) · ${colones(totalDe(items()))}`;
 }
 const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
 $('#menu').onclick = e => {
@@ -60,7 +61,7 @@ const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resum
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
-  if (!totalDe(items())) return alert('Agregue al menos un producto.');
+  if (totalDe(items()) < CFG.minimo) return alert(`El pedido mínimo es de ${colones(CFG.minimo)}.`);
   if (ubic && km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
   const p = { creado: Date.now(), estado: 'recibido', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
   if (ubic) p.ubic = ubic;
