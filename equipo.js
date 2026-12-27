@@ -17,12 +17,12 @@ function abrir() {
 }
 
 function botones(p) {
-  if (ROL === 'cocina') return { recibido: ['cocinando', 'Empezar a cocinar'], cocinando: ['listo', 'Marcar listo'] }[p.estado];
+  if (ROL === 'cocina') return { ...(esRetiro(p) && { listo: ['entregado', 'Marcar retirado'] }), recibido: ['cocinando', 'Empezar a cocinar'], cocinando: ['listo', 'Marcar listo'] }[p.estado];
   return { listo: ['en_camino', 'Salir a entregar'], en_camino: ['entregado', 'Marcar entregado'] }[p.estado];
 }
 
 function pintar(pedidos) {
-  const activos = lista(pedidos).filter(p => VE.includes(p.estado)).sort((a, b) => a.creado - b.creado);
+  const activos = lista(pedidos).filter(p => VE.includes(p.estado) && !(ROL === 'repartidor' && esRetiro(p))).sort((a, b) => a.creado - b.creado);
   if (vistos && activos.some(p => !vistos.has(p.id))) pitar();
   vistos = new Set(activos.map(p => p.id));
   for (const [id, t] of tarjetas) if (!vistos.has(id)) { t.soltar(); t.el.remove(); tarjetas.delete(id); }
@@ -43,13 +43,14 @@ function pintar(pedidos) {
       tarjetas.set(p.id, t = { el, soltar });
     }
     const u = punto(p.ubic), b = botones(p), d = u && km(cocina, u);
-    const aviso = `Hola ${p.nombre}, su pedido #${p.id.slice(-5)} de ${CFG.nombre} está: ${TXT[p.estado]}.`;
-    t.el.querySelector('.datos').innerHTML = `<h2>#${esc(p.id.slice(-5))} · ${TXT[p.estado]}</h2>
+    const aviso = `Hola ${p.nombre}, su pedido #${p.id.slice(-5)} de ${CFG.nombre} está: ${textoEstado(p)}.`;
+    t.el.querySelector('.datos').innerHTML = `<h2>#${esc(p.id.slice(-5))} · ${textoEstado(p)}</h2>
+      <p><b>${esRetiro(p) ? '🛍️ RETIRO EN EL LOCAL' : '🛵 ENTREGA'}</b></p>
       <p><b>${esc(resumen(p.items))}</b></p>${p.nota ? `<p class="nota">📝 ${esc(p.nota)}</p>` : ''}
-      <p>${esc(p.nombre)} · ${esc(p.telefono)}<br>${esc(p.senas)}</p>
+      <p>${esc(p.nombre)} · ${esc(p.telefono)}${esRetiro(p) ? '' : '<br>' + esc(p.senas)}</p>
       <p>${colones(totalDe(p.items))} · ${esc(p.pago)}</p>
       <p class="nota ${p.pagado ? 'ok' : 'mal'}">${p.pagado ? '✅ Pago recibido' : 'Sin pagar' + (p.ref ? ` · comprobante ${esc(p.ref)}: revíselo en su banco` : '')}</p>
-      <p class="nota ${u && d <= CFG.radioKm ? 'ok' : 'mal'}">${u ? `A ${d.toFixed(1)} km` + (d > CFG.radioKm ? ' · FUERA DE ZONA' : '') : 'Sin GPS: confirmar que esté en la zona'}</p>
+      ${esRetiro(p) ? '' : `<p class="nota ${u && d <= CFG.radioKm ? 'ok' : 'mal'}">${u ? `A ${d.toFixed(1)} km` + (d > CFG.radioKm ? ' · FUERA DE ZONA' : '') : 'Sin GPS: confirmar que esté en la zona'}</p>`}
       <div class="fila">${p.pagado ? '' : `<button class="sec" data-pagar="${esc(p.id)}">💰 Confirmar pago</button>`}
       ${b ? `<button data-estado="${b[0]}" data-id="${esc(p.id)}">${b[1]}</button>` : ''}
       <a class="btn wa" target="_blank" rel="noopener" href="${esc(waCliente(p, aviso))}">WhatsApp</a>

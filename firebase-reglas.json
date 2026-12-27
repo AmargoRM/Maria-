@@ -11,6 +11,7 @@
         "uid": { ".validate": "newData.isString()" },
         "creado": { ".validate": "newData.isNumber()" },
         "estado": { ".validate": "newData.val().matches(/^(recibido|cocinando|listo|en_camino|entregado|cancelado)$/)" },
+        "tipo": { ".validate": "newData.val().matches(/^(entrega|retiro)$/)" },
         "nombre": { ".validate": "newData.isString() && newData.val().length <= 40" },
         "telefono": { ".validate": "newData.isString() && newData.val().length <= 9" },
         "senas": { ".validate": "newData.isString() && newData.val().length <= 200" },

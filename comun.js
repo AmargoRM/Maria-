@@ -2,6 +2,11 @@
 const ESTADOS = ['recibido', 'cocinando', 'listo', 'en_camino', 'entregado'];
 const TXT = { recibido: '🧾 Recibido', cocinando: '👩‍🍳 Cocinando', listo: '🛍️ Listo', en_camino: '🛵 En camino', entregado: '✅ Entregado', cancelado: '❌ Cancelado' };
 
+// El retiro en el local no pasa por "En camino".
+const esRetiro = p => p.tipo === 'retiro';
+const pasosDe = p => esRetiro(p) ? ESTADOS.filter(s => s !== 'en_camino') : ESTADOS;
+const textoEstado = (p, s = p.estado) => esRetiro(p) ? { ...TXT, listo: '🛍️ Listo para retirar', entregado: '✅ Retirado' }[s] : TXT[s];
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const colones = n => '₡' + Number(n).toLocaleString('es-CR');

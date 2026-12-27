@@ -3,9 +3,9 @@
 La persona dueña no programa. Responder en español, directo, sin pedirle pasos que Claude pueda hacer solo.
 
 ## Decisiones tomadas
-- Todo el menú vale ₡1500; pedido mínimo ₡3000; bebida: solo gaseosa de 600 ml.
+- Comida a precio único y gaseosa de 600 ml (única bebida) a ₡1000; pedido mínimo: 2 comidas. Precios y mínimo se cambian solo en `config.js`.
 - Envío gratis a 5 km de Santa Gertrudis Sur (punto aproximado). Referencia: la iglesia.
-- GPS del cliente obligatorio. WhatsApp y SINPE: ver `config.js`.
+- El cliente elige entrega o retiro en el local. GPS obligatorio solo para entrega. WhatsApp y SINPE: ver `config.js`.
 - Publicada con GitHub Pages desde la rama `claude/sweet-bohr-ozza07`.
 
 ## Estado
@@ -15,4 +15,4 @@ La persona dueña no programa. Responder en español, directo, sin pedirle pasos
 - Las comidas son básicas y baratas: nada de imágenes ni diseño "gourmet".
 
 ## Pruebas
-No hay pruebas en la repo. Probar con Playwright el pedido completo antes de subir.
+No hay pruebas en la repo. El seguimiento en vivo se probó completo con el emulador de Firebase (cliente, cocina, repartidor, pago y chat): funciona, solo falta la cuenta real. Probar con Playwright el pedido completo antes de subir.
