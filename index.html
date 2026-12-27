@@ -52,13 +52,12 @@
         <button type="button" id="gps" class="sec ancho">📍 Usar mi ubicación</button>
         <p id="dist" class="nota">Obligatorio: la entrega se hace en el punto GPS. Pida estando en el lugar donde va a recibir.</p>
         <div id="mapa" class="mapa"></div>
-        <label>Señas de la casa<textarea id="fSenas" maxlength="200" required placeholder="Ej.: 100 m sur de la iglesia, portón negro"></textarea></label>
+        <label>Señas exactas de la casa<textarea id="fSenas" maxlength="200" required></textarea></label>
       </div>
       <h2 class="paso" data-paso="2"><i>2</i>Sus datos</h2>
       <div class="tarjeta">
         <label>Nombre<input id="fNombre" maxlength="40" required autocomplete="name"></label>
-        <label>WhatsApp (8 dígitos)<input id="fTel" inputmode="numeric" pattern="[0-9]{4}[ -]?[0-9]{4}" required autocomplete="tel-national"></label>
-        <label>Nota para la cocina (opcional)<input id="fNota" maxlength="200" placeholder="Sabor de la gaseosa, sin cebolla…"></label>
+        <label>Sabor de la gaseosa u otra nota (opcional)<input id="fNota" maxlength="200"></label>
       </div>
       <h2 class="paso" data-paso="3"><i>3</i>¿Cómo va a pagar?</h2>
       <div class="tipo" id="pagos" role="radiogroup" aria-label="Forma de pago">

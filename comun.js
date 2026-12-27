@@ -28,7 +28,6 @@ const ubicar = () => new Promise((ok, no) => navigator.geolocation
   : no(new Error('Sin GPS')));
 
 const wa = (num, texto) => `https://wa.me/${String(num).replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`;
-const waCliente = (p, texto) => wa('506' + String(p.telefono).replace(/\D/g, '').slice(-8), texto);
 const mapsURL = u => `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}`;
 
 function crearMapa(el, centro) {

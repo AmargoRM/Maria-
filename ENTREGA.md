@@ -32,7 +32,7 @@ Firebase es un servicio de Google que comunica los teléfonos del cliente, la co
 2. Entre con la cuenta de cocina. Estando en la cocina, toque "Fijar aquí la ubicación de la cocina".
 3. Haga un pedido desde otro teléfono. Debe aparecer en la cocina y, si es entrega, también en `repartidor.html` cuando se empieza a cocinar.
 
-Con Firebase conectado, el pedido entra al panel de cocina y ya no se abre WhatsApp solo. Alguien tiene que tener `cocina.html` abierto.
+Con Firebase conectado, el pedido entra al panel de cocina y además se abre WhatsApp con el pedido escrito. La página no pide el número del cliente: queda en el chat de WhatsApp. Para saber de quién es cada chat, compare el número de pedido (por ejemplo `#a1b2c`), que sale igual en el mensaje y en el panel.
 
 ## Para desconectarlo
 Vuelva a poner `const firebaseConfig = null;`. La página sigue funcionando por WhatsApp.

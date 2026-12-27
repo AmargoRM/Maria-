@@ -12,7 +12,7 @@ const busca = encodeURIComponent(CFG.buscarEnMapa);
 $('#direccionRetiro').textContent = CFG.direccion;
 document.querySelectorAll('[data-ir=waze]').forEach(a => a.href = `https://waze.com/ul?q=${busca}&navigate=yes`);
 document.querySelectorAll('[data-ir=gmaps]').forEach(a => a.href = `https://www.google.com/maps/search/?api=1&query=${busca}`);
-// Sin Firebase todo pasa por WhatsApp: se oculta lo que necesita conexión en vivo (clase "vivo").
+// Sin Firebase se oculta lo que necesita conexión en vivo (clase "vivo").
 if (!DB.real) document.body.classList.add('solo-wa');
 
 const plato = id => CFG.menu.find(m => m.id === id);
@@ -66,7 +66,6 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Guía del pedido: el botón fijo de abajo siempre lleva a lo que falta ---------- */
-const telefonoOk = () => /^\d{4}[ -]?\d{4}$/.test($('#fTel').value.trim());
 const pago = () => $('#form').elements.pago.value;
 function pendiente() {
   const n = faltan();
@@ -77,16 +76,15 @@ function pendiente() {
     if (!$('#fSenas').value.trim()) return { paso: 1, el: '#fSenas', texto: 'Siga: señas de la casa' };
   }
   if (!$('#fNombre').value.trim()) return { paso: 2, el: '#fNombre', texto: 'Siga: su nombre' };
-  if (!telefonoOk()) return { paso: 2, el: '#fTel', texto: 'Siga: su WhatsApp (8 dígitos)' };
   if (!pago()) return { paso: 3, el: '#pagos', texto: 'Siga: forma de pago' };
   return null;
 }
 function pintarAvance() {
   const f = pendiente(), b = $('#pedir');
-  const listo = [retira() || !!(ubic && km(cocina, ubic) <= CFG.radioKm && $('#fSenas').value.trim()), !!$('#fNombre').value.trim() && telefonoOk(), !!pago()];
+  const listo = [retira() || !!(ubic && km(cocina, ubic) <= CFG.radioKm && $('#fSenas').value.trim()), !!$('#fNombre').value.trim(), !!pago()];
   document.querySelectorAll('.paso').forEach((h, i) => { h.classList.toggle('hecho', listo[i]); h.querySelector('i').textContent = listo[i] ? '✓' : i + 1; });
   b.classList.toggle('sigue', !!f);
-  b.textContent = f ? f.texto + (f.ir ? '' : ' ↓') : `${DB.real ? 'Enviar pedido' : 'Pedir por WhatsApp'} · ${colones(totalDe(items()))}`;
+  b.textContent = f ? f.texto + (f.ir ? '' : ' ↓') : `Pedir por WhatsApp · ${colones(totalDe(items()))}`;
   $('#avance').textContent = !f ? 'Todo listo. Toque para enviar.' : f.paso ? `Paso ${f.paso} de 3 · Total ${colones(totalDe(items()))}` : `El pedido mínimo es de ${textoMinimo}`;
 }
 function llevarA(f) {
@@ -151,25 +149,24 @@ $('#gps').onclick = async () => {
 };
 
 const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resumen(p.items), `Total: ${colones(totalDe(p.items))} (${p.pago})`,
-  `Nombre: ${p.nombre} · ${p.telefono}`, esRetiro(p) ? '*RETIRO EN EL LOCAL*' : `*ENTREGA* · Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
+  `Nombre: ${p.nombre}`, esRetiro(p) ? '*RETIRO EN EL LOCAL*' : `*ENTREGA* · Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
   !esRetiro(p) && (punto(p.ubic) ? `Ubicación: https://maps.google.com/?q=${p.ubic.lat},${p.ubic.lng}` : 'Ubicación GPS: no compartida')].filter(Boolean).join('\n');
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
   const f = pendiente();
   if (f) return llevarA(f);
-  const p = { creado: Date.now(), estado: 'recibido', tipo: retira() ? 'retiro' : 'entrega', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: retira() ? 'Retira en el local' : $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: pago(), items: items() };
+  const p = { creado: Date.now(), estado: 'recibido', tipo: retira() ? 'retiro' : 'entrega', nombre: $('#fNombre').value.trim(), senas: retira() ? 'Retira en el local' : $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: pago(), items: items() };
   if (!retira()) p.ubic = ubic;
   $('#pedir').disabled = true;
   try {
     const id = await DB.crearPedido(p);
     localStorage.setItem('lsf_mio', id);
-    // Este teléfono recuerda al cliente para el próximo pedido.
-    localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: $('#fSenas').value.trim() }));
     for (const k in carrito) delete carrito[k];
     pintarTotal();
     location.hash = 'seguir';
-    if (!DB.real && CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
+    // Todo pedido sale por WhatsApp, también con Firebase: ahí queda el número del cliente.
+    if (CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
   } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
   $('#pedir').disabled = false;
 };
@@ -179,7 +176,7 @@ function seguir(id) {
   sueltos.forEach(f => f()); sueltos = [];
   siguiendo = id;
   const v = $('#vistaSeguir');
-  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p class="solo">Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí. Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
+  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p>Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí.</p><p class="solo">Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
     <form class="vivo" id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
     <div class="tarjeta vivo" id="cajaRep"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
@@ -215,8 +212,7 @@ function seguir(id) {
   sueltos.push(DB.verChat(id, c => pintarChat(v.querySelector('.chat'), c, 'cliente')));
 }
 
-const yo = JSON.parse(localStorage.getItem('lsf_yo') || 'null');
-if (yo) { $('#fNombre').value = yo.nombre; $('#fTel').value = yo.telefono; $('#fSenas').value = yo.senas; }
+localStorage.removeItem('lsf_yo'); // datos que guardaba la versión anterior: los campos salen siempre vacíos
 mapa = crearMapa($('#mapa'), cocina);
 pintarMenu();
 pintarZona();
