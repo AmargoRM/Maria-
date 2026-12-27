@@ -7,15 +7,24 @@ $('#lema').textContent = CFG.lema;
 if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: el seguimiento en vivo solo funciona en este mismo teléfono. El pedido se envía a la cocina por WhatsApp.'; }
 
 function pintarMenu() {
-  $('#menu').innerHTML = CFG.menu.map(m => `<div class="plato"><b>${m.emoji}</b><div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><strong>${colones(m.p)}</strong></div>
-    <div class="cant"><button data-q="-1" data-id="${m.id}" aria-label="Quitar ${esc(m.n)}">−</button><span>${carrito[m.id] || 0}</span><button data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button></div></div>`).join('');
+  $('#menu').innerHTML = CFG.menu.map(m => `<div class="plato">
+    ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy">` : ''}
+    <div class="info"><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
+    ${m.ing ? `<details><summary>Ver más</summary><p><b>Ingredientes:</b> ${esc(m.ing)}</p><p>¿Tiene alguna alergia? Consulte antes de pedir.</p></details>` : ''}
+    <div class="compra"><strong>${colones(m.p)}</strong>
+    <div class="cant"><button data-q="-1" data-id="${m.id}" aria-label="Quitar ${esc(m.n)}">−</button><span data-n="${m.id}">0</span><button data-q="1" data-id="${m.id}" aria-label="Agregar ${esc(m.n)}">+</button></div></div></div></div>`).join('');
+  pintarTotal();
+}
+// Solo se actualizan los números, para que "Ver más" no se cierre al agregar.
+function pintarTotal() {
+  document.querySelectorAll('[data-n]').forEach(s => s.textContent = carrito[s.dataset.n] || 0);
   $('#total').textContent = colones(totalDe(items()));
 }
 const items = () => Object.fromEntries(Object.entries(carrito).filter(([, q]) => q > 0).map(([id, q]) => [id, { q }]));
 $('#menu').onclick = e => {
   const b = e.target.closest('button[data-q]'); if (!b) return;
   carrito[b.dataset.id] = Math.max(0, Math.min(20, (carrito[b.dataset.id] || 0) + Number(b.dataset.q)));
-  pintarMenu();
+  pintarTotal();
 };
 
 function pintarZona() {

@@ -12,11 +12,14 @@ footer a { color:var(--gris); }
 .aviso { max-width:536px; margin:8px auto; padding:10px; background:#ffd166; color:#201a00; border-radius:8px; font-size:14px; }
 .tarjeta, .plato { background:var(--caja); border-radius:14px; padding:14px; margin:12px 0; }
 .tarjeta h2 { margin:0 0 8px; font-size:19px; }
-.plato { display:flex; gap:12px; align-items:center; }
-.plato > b { font-size:34px; }
-.plato > div:nth-child(2) { flex:1; }
+.plato { padding:0; overflow:hidden; }
+.plato img { display:block; width:100%; aspect-ratio:10/7; object-fit:cover; }
+.info { padding:12px 14px; }
 .plato h3, .plato p { margin:0; }
 .plato p { color:var(--gris); font-size:14px; }
+.plato details p { margin-bottom:6px; }
+.plato summary { color:var(--fuego); font-weight:700; }
+.compra { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
 .cant { display:flex; align-items:center; gap:8px; }
 .cant button { width:40px; height:40px; padding:0; }
 label { display:block; margin:10px 0; color:var(--gris); font-size:14px; }
