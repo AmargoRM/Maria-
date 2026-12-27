@@ -48,8 +48,10 @@ function pintar(pedidos) {
       <p><b>${esc(resumen(p.items))}</b></p>${p.nota ? `<p class="nota">📝 ${esc(p.nota)}</p>` : ''}
       <p>${esc(p.nombre)} · ${esc(p.telefono)}<br>${esc(p.senas)}</p>
       <p>${colones(totalDe(p.items))} · ${esc(p.pago)}</p>
+      <p class="nota ${p.pagado ? 'ok' : 'mal'}">${p.pagado ? '✅ Pago recibido' : 'Sin pagar' + (p.ref ? ` · comprobante ${esc(p.ref)}: revíselo en su banco` : '')}</p>
       <p class="nota ${u && d <= CFG.radioKm ? 'ok' : 'mal'}">${u ? `A ${d.toFixed(1)} km` + (d > CFG.radioKm ? ' · FUERA DE ZONA' : '') : 'Sin GPS: confirmar que esté en la zona'}</p>
-      <div class="fila">${b ? `<button data-estado="${b[0]}" data-id="${esc(p.id)}">${b[1]}</button>` : ''}
+      <div class="fila">${p.pagado ? '' : `<button class="sec" data-pagar="${esc(p.id)}">💰 Confirmar pago</button>`}
+      ${b ? `<button data-estado="${b[0]}" data-id="${esc(p.id)}">${b[1]}</button>` : ''}
       <a class="btn wa" target="_blank" rel="noopener" href="${esc(waCliente(p, aviso))}">WhatsApp</a>
       ${ROL === 'repartidor' && u ? `<a class="btn sec" target="_blank" rel="noopener" href="${mapsURL(u)}">Ruta</a>` : ''}
       ${ROL === 'cocina' && p.estado === 'recibido' ? `<button class="sec" data-estado="cancelado" data-id="${esc(p.id)}">Cancelar</button>` : ''}</div>`;
@@ -75,6 +77,11 @@ function seguirGPS(ids) {
 }
 
 document.addEventListener('click', async e => {
+  const pagar = e.target.closest('button[data-pagar]');
+  if (pagar) {
+    if (confirm('¿Ya vio la plata en el banco o la tiene en la mano?')) DB.actualizar(pagar.dataset.pagar, { pagado: true }).catch(() => alert('No se pudo actualizar.'));
+    return;
+  }
   const b = e.target.closest('button[data-estado]'); if (!b) return;
   const estado = b.dataset.estado;
   if (['entregado', 'cancelado'].includes(estado) && !confirm(`¿Marcar como ${estado}?`)) return;

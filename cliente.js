@@ -4,6 +4,10 @@ let ubic = null, cocina = CFG.cocina, mapa, mCocina, circulo, mYo, sueltos = [];
 
 $('#nombre').textContent = CFG.nombre;
 $('#lema').textContent = CFG.lema;
+$('#direccion').textContent = CFG.direccion;
+const busca = encodeURIComponent(CFG.buscarEnMapa);
+$('#waze').href = `https://waze.com/ul?q=${busca}&navigate=yes`;
+$('#gmaps').href = `https://www.google.com/maps/search/?api=1&query=${busca}`;
 if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: el seguimiento en vivo solo funciona en este mismo teléfono. El pedido se envía a la cocina por WhatsApp.'; }
 
 function pintarMenu() {
@@ -60,6 +64,8 @@ $('#form').onsubmit = async e => {
   try {
     const id = await DB.crearPedido(p);
     localStorage.setItem('lsf_mio', id);
+    // Este teléfono recuerda al cliente para el próximo pedido.
+    localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: p.senas }));
     seguir(id);
     scrollTo(0, 0);
   } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
@@ -71,12 +77,17 @@ function seguir(id) {
   sueltos.forEach(f => f()); sueltos = [];
   $('#vistaPedido').hidden = true;
   const v = $('#vistaSeguir'); v.hidden = false;
-  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><ol id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p>
+  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><ol id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p id="estadoPago"></p>
+    <form id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
     <div class="tarjeta"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
     <div class="tarjeta"><h2>Chat con cocina y repartidor</h2>${htmlChat(id, 'cliente')}</div>
     <button class="sec" id="otro">Hacer otro pedido</button>`;
   $('#otro').onclick = () => { localStorage.removeItem('lsf_mio'); location.reload(); };
+  $('#fRef').onsubmit = e => {
+    e.preventDefault();
+    DB.actualizar(id, { ref: $('#ref').value.trim() }).catch(() => alert('No se pudo enviar el comprobante.'));
+  };
   const m = crearMapa($('#mapaRep'), cocina); let mRep, mCasa;
   sueltos.push(DB.verPedido(id, p => {
     if (!p) return;
@@ -84,6 +95,9 @@ function seguir(id) {
     $('#pasos').innerHTML = p.estado === 'cancelado' ? `<li class="on">${TXT.cancelado}</li>` : ESTADOS.map((s, i) => `<li class="${i <= actual ? 'on' : ''}">${TXT[s]}</li>`).join('');
     $('#detalle').textContent = `${resumen(p.items)} · ${colones(totalDe(p.items))}`;
     $('#pago').textContent = p.pago === 'SINPE Móvil' && CFG.sinpe ? `SINPE Móvil al ${CFG.sinpe}` : `Pago: ${p.pago}`;
+    $('#estadoPago').className = 'nota' + (p.pagado ? ' ok' : '');
+    $('#estadoPago').textContent = p.pagado ? '✅ Pago recibido' : p.ref ? `Comprobante ${p.ref} enviado. Falta que lo confirmen.` : 'Pago pendiente';
+    $('#fRef').hidden = !!(p.pagado || p.ref || p.pago !== 'SINPE Móvil' || p.estado === 'cancelado');
     const w = $('#waPedido');
     if (CFG.whatsapp) w.href = wa(CFG.whatsapp, textoPedido(id, p));
     else { w.textContent = 'Falta configurar el WhatsApp del negocio'; w.removeAttribute('href'); }
@@ -99,6 +113,8 @@ function seguir(id) {
   sueltos.push(DB.verChat(id, c => pintarChat(v.querySelector('.chat'), c, 'cliente')));
 }
 
+const yo = JSON.parse(localStorage.getItem('lsf_yo') || 'null');
+if (yo) { $('#fNombre').value = yo.nombre; $('#fTel').value = yo.telefono; $('#fSenas').value = yo.senas; }
 mapa = crearMapa($('#mapa'), cocina);
 pintarMenu();
 pintarZona();

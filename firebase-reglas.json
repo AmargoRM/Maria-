@@ -6,7 +6,7 @@
       ".read": "auth != null && root.child('staff/' + auth.uid).val() === true",
       "$id": {
         ".read": "auth != null && data.child('uid').val() === auth.uid",
-        ".write": "auth != null && (root.child('staff/' + auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('estado').val() === 'recibido' && !newData.child('rep').exists()))",
+        ".write": "auth != null && (root.child('staff/' + auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('estado').val() === 'recibido' && !newData.child('rep').exists() && !newData.child('pagado').exists()))",
         ".validate": "newData.hasChildren(['uid','creado','estado','nombre','telefono','senas','pago','items'])",
         "uid": { ".validate": "newData.isString()" },
         "creado": { ".validate": "newData.isNumber()" },
@@ -19,6 +19,8 @@
         "items": { "$item": { ".validate": "newData.hasChildren(['q'])", "q": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20" }, "$o": { ".validate": false } } },
         "ubic": { ".validate": "newData.hasChildren(['lat','lng'])", "lat": { ".validate": "newData.isNumber()" }, "lng": { ".validate": "newData.isNumber()" }, "$o": { ".validate": false } },
         "rep": { ".validate": "newData.hasChildren(['lat','lng'])", "lat": { ".validate": "newData.isNumber()" }, "lng": { ".validate": "newData.isNumber()" }, "$o": { ".validate": false } },
+        "ref": { ".write": "auth != null && data.parent().child('uid').val() === auth.uid", ".validate": "newData.isString() && newData.val().length <= 30" },
+        "pagado": { ".validate": "newData.isBoolean()" },
         "$otro": { ".validate": false }
       }
     },

@@ -13,6 +13,9 @@ Cocina oculta de comida rápida tica. Envío gratis a 5 km de Santa Gertrudis Su
 2. Active Firebase (abajo). Sin eso está en **modo prueba**: cada teléfono solo ve lo suyo.
 3. En `cocina.html`, estando en la cocina, toque "Fijar aquí la ubicación".
 
+## Pagos
+El cliente que paga por SINPE escribe el número de comprobante. La cocina o el repartidor **revisan el banco** y tocan "Confirmar pago". La web no puede verificar el SINPE sola.
+
 ## Activar el tiempo real (Firebase, plan gratuito)
 1. En https://console.firebase.google.com cree un proyecto.
 2. **Authentication → Sign-in method**: active *Anónimo* y *Correo/contraseña*.

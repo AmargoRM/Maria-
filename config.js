@@ -12,6 +12,10 @@ window.CFG = {
   cocina: { lat: 10.0500, lng: -84.3050 },
   radioKm: 5,
 
+  // Cómo llegar. "buscarEnMapa" es lo que se busca en Waze y Google Maps.
+  direccion: "Referencia: iglesia de Santa Gertrudis Sur, Grecia, Alajuela.",
+  buscarEnMapa: "Iglesia de Santa Gertrudis Sur, Grecia, Costa Rica",
+
   // Precios e ingredientes de EJEMPLO: cámbielos por los reales.
   // Para usar una foto real: súbala a la carpeta fotos y cambie el nombre en "img".
   menu: [
