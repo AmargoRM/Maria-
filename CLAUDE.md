@@ -1,0 +1,16 @@
+# Todo a 1500 (web de comida rápida, Grecia, Costa Rica)
+
+La persona dueña no programa. Responder en español, directo, sin pedirle pasos que Claude pueda hacer solo.
+
+## Decisiones tomadas
+- Todo el menú vale ₡1500; pedido mínimo ₡3000; bebida: solo gaseosa de 600 ml.
+- Envío gratis a 5 km de Santa Gertrudis Sur (punto aproximado). Referencia: la iglesia.
+- GPS del cliente obligatorio. WhatsApp y SINPE: ver `config.js`.
+- Publicada con GitHub Pages desde la rama `claude/sweet-bohr-ozza07`.
+
+## Estado
+- Funciona solo por WhatsApp. Seguimiento en vivo, chat y pagos en la web están listos pero requieren Firebase (ver README).
+- Pendiente: rediseño (la persona rechazó el actual), botón de regresar, fotos realistas y logo en lugar de los dibujos.
+
+## Pruebas
+No hay pruebas en la repo. Probar con Playwright el pedido completo antes de subir.
