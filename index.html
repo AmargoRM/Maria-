@@ -35,7 +35,8 @@
   <section id="vistaPedido" hidden>
     <h1 class="pantalla">Su pedido</h1>
     <div class="tarjeta" id="carrito"></div>
-    <form id="form">
+    <form id="form" novalidate>
+      <h2 class="paso" data-paso="1"><i>1</i>¿Entrega o retiro?</h2>
       <div class="tipo" role="radiogroup" aria-label="Entrega o retiro">
         <label><input type="radio" name="tipo" value="entrega" checked><span>🛵 Entrega</span></label>
         <label><input type="radio" name="tipo" value="retiro"><span>🛍️ Retiro en el local</span></label>
@@ -51,16 +52,19 @@
         <button type="button" id="gps" class="sec ancho">📍 Usar mi ubicación</button>
         <p id="dist" class="nota">Obligatorio: la entrega se hace en el punto GPS. Pida estando en el lugar donde va a recibir.</p>
         <div id="mapa" class="mapa"></div>
-        <label>Señas de la casa<textarea id="fSenas" maxlength="200" required placeholder="Ej.: 100 m sur de la iglesia, portón negro"></textarea></label>
+        <label>Señas exactas de la casa<textarea id="fSenas" maxlength="200" required></textarea></label>
       </div>
+      <h2 class="paso" data-paso="2"><i>2</i>Sus datos</h2>
       <div class="tarjeta">
-        <h2>Sus datos</h2>
         <label>Nombre<input id="fNombre" maxlength="40" required autocomplete="name"></label>
-        <label>WhatsApp (8 dígitos)<input id="fTel" inputmode="numeric" pattern="[0-9]{4}[ -]?[0-9]{4}" required autocomplete="tel-national"></label>
-        <label>Nota para la cocina<input id="fNota" maxlength="200" placeholder="Sabor de la gaseosa, sin cebolla…"></label>
-        <label>Forma de pago<select id="fPago"><option>Efectivo</option><option>SINPE Móvil</option></select></label>
+        <label>Sabor de la gaseosa u otra nota (opcional)<input id="fNota" maxlength="200"></label>
       </div>
-      <button id="pedir" class="principal">Pedir por WhatsApp · <span id="total"></span></button>
+      <h2 class="paso" data-paso="3"><i>3</i>¿Cómo va a pagar?</h2>
+      <div class="tipo" id="pagos" role="radiogroup" aria-label="Forma de pago">
+        <label><input type="radio" name="pago" value="Efectivo"><span>💵 Efectivo</span></label>
+        <label><input type="radio" name="pago" value="SINPE Móvil"><span>📱 SINPE Móvil</span></label>
+      </div>
+      <div class="pie"><small id="avance" aria-live="polite"></small><button id="pedir" class="principal"></button></div>
     </form>
   </section>
 
@@ -70,6 +74,7 @@
 <footer class="vivo"><a href="cocina.html">Cocina</a> · <a href="repartidor.html">Repartidor</a></footer>
 <script src="vendor/leaflet.js"></script>
 <script src="config.js"></script>
+<script src="firebase-config.js"></script>
 <script src="comun.js"></script>
 <script src="cliente.js"></script>
 </body>

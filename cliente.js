@@ -12,7 +12,7 @@ const busca = encodeURIComponent(CFG.buscarEnMapa);
 $('#direccionRetiro').textContent = CFG.direccion;
 document.querySelectorAll('[data-ir=waze]').forEach(a => a.href = `https://waze.com/ul?q=${busca}&navigate=yes`);
 document.querySelectorAll('[data-ir=gmaps]').forEach(a => a.href = `https://www.google.com/maps/search/?api=1&query=${busca}`);
-// Sin Firebase todo pasa por WhatsApp: se oculta lo que necesita conexión en vivo (clase "vivo").
+// Sin Firebase se oculta lo que necesita conexión en vivo (clase "vivo").
 if (!DB.real) document.body.classList.add('solo-wa');
 
 const plato = id => CFG.menu.find(m => m.id === id);
@@ -47,7 +47,7 @@ function pintarTotal() {
   document.querySelectorAll('[data-n]').forEach(s => s.textContent = carrito[s.dataset.n] || 0);
   document.querySelectorAll('[data-badge]').forEach(s => { s.textContent = carrito[s.dataset.badge] || ''; s.hidden = !carrito[s.dataset.badge]; });
   const total = totalDe(items()), n = Object.values(carrito).reduce((a, q) => a + q, 0), falta = faltan();
-  $('#total').textContent = colones(total);
+  pintarAvance();
   $('#barra').hidden = !n;
   $('#barra').innerHTML = `<span>Ver pedido (${n})</span><span>${falta > 0 ? `${falta === 1 ? 'Falta' : 'Faltan'} ${falta} ${CFG.bebidaCuenta ? 'producto' : 'comida'}${falta === 1 ? '' : 's'}` : colones(total)}</span>`;
 }
@@ -64,6 +64,37 @@ document.addEventListener('click', e => {
   pintarTotal();
   if (q.closest('#carrito') && !carrito[id]) pintarCarrito();
 });
+
+/* ---------- Guía del pedido: el botón fijo de abajo siempre lleva a lo que falta ---------- */
+const pago = () => $('#form').elements.pago.value;
+function pendiente() {
+  const n = faltan();
+  if (n) return { paso: 0, ir: '#menu', texto: `Agregar ${n} ${CFG.bebidaCuenta ? 'producto' : 'comida'}${n === 1 ? '' : 's'} más` };
+  if (!retira()) {
+    if (!ubic) return { paso: 1, el: '#gps', texto: 'Siga: comparta su ubicación' };
+    if (km(cocina, ubic) > CFG.radioKm) return { paso: 1, el: '.tipo', texto: 'Fuera de la zona: elija retiro' };
+    if (!$('#fSenas').value.trim()) return { paso: 1, el: '#fSenas', texto: 'Siga: señas de la casa' };
+  }
+  if (!$('#fNombre').value.trim()) return { paso: 2, el: '#fNombre', texto: 'Siga: su nombre' };
+  if (!pago()) return { paso: 3, el: '#pagos', texto: 'Siga: forma de pago' };
+  return null;
+}
+function pintarAvance() {
+  const f = pendiente(), b = $('#pedir');
+  const listo = [retira() || !!(ubic && km(cocina, ubic) <= CFG.radioKm && $('#fSenas').value.trim()), !!$('#fNombre').value.trim(), !!pago()];
+  document.querySelectorAll('.paso').forEach((h, i) => { h.classList.toggle('hecho', listo[i]); h.querySelector('i').textContent = listo[i] ? '✓' : i + 1; });
+  b.classList.toggle('sigue', !!f);
+  b.textContent = f ? f.texto + (f.ir ? '' : ' ↓') : `Pedir por WhatsApp · ${colones(totalDe(items()))}`;
+  $('#avance').textContent = !f ? 'Todo listo. Toque para enviar.' : f.paso ? `Paso ${f.paso} de 3 · Total ${colones(totalDe(items()))}` : `El pedido mínimo es de ${textoMinimo}`;
+}
+function llevarA(f) {
+  if (f.ir) { location.hash = f.ir; return; }
+  const el = $(f.el);
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('senalar'); void el.offsetWidth; el.classList.add('senalar');
+  if (el.matches('input, textarea')) el.focus({ preventScroll: true });
+}
+$('#form').addEventListener('input', pintarAvance);
 
 /* ---------- Pantallas: el botón "atrás" del teléfono también funciona ---------- */
 let siguiendo = null;
@@ -91,11 +122,14 @@ function pintarTipo() {
   $('#datosRetiro').hidden = !r;
   $('#datosEntrega').hidden = r;
   $('#fSenas').disabled = r;
-  if (!r) { mapa?.invalidateSize(); pintarZona(); }
+  pintarZona();
 }
 document.querySelectorAll('[name=tipo]').forEach(i => i.onchange = pintarTipo);
 
 function pintarZona() {
+  pintarAvance();
+  $('#mapa').hidden = !ubic; // sin ubicación el mapa solo alarga la pantalla
+  mapa?.invalidateSize();
   if (mapa) {
     mCocina?.remove(); circulo?.remove(); mYo?.remove();
     mCocina = marca(mapa, cocina, '#e4572e', 'Cocina');
@@ -110,31 +144,29 @@ function pintarZona() {
 }
 $('#gps').onclick = async () => {
   $('#dist').textContent = 'Buscando su ubicación…';
-  try { ubic = await ubicar(); pintarZona(); }
+  try { ubic = await ubicar(); pintarZona(); const f = pendiente(); if (f?.el === '#fSenas') $('#fSenas').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   catch { $('#dist').textContent = 'No se pudo leer el GPS. Active la ubicación, permítala en el navegador y vuelva a intentar.'; }
 };
 
 const textoPedido = (id, p) => [`*Pedido ${CFG.nombre}* #${id.slice(-5)}`, resumen(p.items), `Total: ${colones(totalDe(p.items))} (${p.pago})`,
-  `Nombre: ${p.nombre} · ${p.telefono}`, esRetiro(p) ? '*RETIRO EN EL LOCAL*' : `*ENTREGA* · Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
+  `Nombre: ${p.nombre}`, esRetiro(p) ? '*RETIRO EN EL LOCAL*' : `*ENTREGA* · Señas: ${p.senas}`, p.nota && `Nota: ${p.nota}`,
   !esRetiro(p) && (punto(p.ubic) ? `Ubicación: https://maps.google.com/?q=${p.ubic.lat},${p.ubic.lng}` : 'Ubicación GPS: no compartida')].filter(Boolean).join('\n');
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
-  if (faltan()) return alert(`El pedido mínimo es de ${textoMinimo}.${CFG.bebidaCuenta ? '' : ' La gaseosa se cobra aparte y no cuenta.'}`);
-  if (!retira() && !ubic) { $('#gps').scrollIntoView({ block: 'center' }); return alert('Toque "Usar mi ubicación" para enviarnos el punto de entrega. Si no funciona, active el GPS y permita la ubicación.'); }
-  if (!retira() && km(cocina, ubic) > CFG.radioKm) return alert(`Está fuera de la zona de envío de ${CFG.radioKm} km.`);
-  const p = { creado: Date.now(), estado: 'recibido', tipo: retira() ? 'retiro' : 'entrega', nombre: $('#fNombre').value.trim(), telefono: $('#fTel').value.trim(), senas: retira() ? 'Retira en el local' : $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: $('#fPago').value, items: items() };
+  const f = pendiente();
+  if (f) return llevarA(f);
+  const p = { creado: Date.now(), estado: 'recibido', tipo: retira() ? 'retiro' : 'entrega', nombre: $('#fNombre').value.trim(), senas: retira() ? 'Retira en el local' : $('#fSenas').value.trim(), nota: $('#fNota').value.trim(), pago: pago(), items: items() };
   if (!retira()) p.ubic = ubic;
   $('#pedir').disabled = true;
   try {
     const id = await DB.crearPedido(p);
     localStorage.setItem('lsf_mio', id);
-    // Este teléfono recuerda al cliente para el próximo pedido.
-    localStorage.setItem('lsf_yo', JSON.stringify({ nombre: p.nombre, telefono: p.telefono, senas: $('#fSenas').value.trim() }));
     for (const k in carrito) delete carrito[k];
     pintarTotal();
     location.hash = 'seguir';
-    if (!DB.real && CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
+    // Todo pedido sale por WhatsApp, también con Firebase: ahí queda el número del cliente.
+    if (CFG.whatsapp) location.href = wa(CFG.whatsapp, textoPedido(id, p));
   } catch (err) { console.error(err); alert('No se pudo guardar el pedido. Revise su internet.'); }
   $('#pedir').disabled = false;
 };
@@ -144,7 +176,7 @@ function seguir(id) {
   sueltos.forEach(f => f()); sueltos = [];
   siguiendo = id;
   const v = $('#vistaSeguir');
-  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p class="solo">Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí. Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
+  v.innerHTML = `<div class="tarjeta"><h2>Su pedido #${esc(id.slice(-5))}</h2><p>Toque <b>Enviar</b> en WhatsApp para que su pedido llegue. Le respondemos por ahí.</p><p class="solo">Si paga por SINPE, mande el comprobante en el mismo chat.</p><ol class="vivo" id="pasos"></ol><p id="detalle"></p><p id="pago" class="nota"></p><p class="vivo" id="estadoPago"></p>
     <form class="vivo" id="fRef" hidden><label>Número de comprobante SINPE<input id="ref" inputmode="numeric" maxlength="30" required></label><button class="sec">Enviar comprobante</button></form>
     <a class="btn wa" id="waPedido" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></div>
     <div class="tarjeta vivo" id="cajaRep"><h2>Repartidor en vivo</h2><p id="rep" class="nota">Aparecerá en el mapa cuando vaya en camino.</p><div id="mapaRep" class="mapa"></div></div>
@@ -180,8 +212,7 @@ function seguir(id) {
   sueltos.push(DB.verChat(id, c => pintarChat(v.querySelector('.chat'), c, 'cliente')));
 }
 
-const yo = JSON.parse(localStorage.getItem('lsf_yo') || 'null');
-if (yo) { $('#fNombre').value = yo.nombre; $('#fTel').value = yo.telefono; $('#fSenas').value = yo.senas; }
+localStorage.removeItem('lsf_yo'); // datos que guardaba la versión anterior: los campos salen siempre vacíos
 mapa = crearMapa($('#mapa'), cocina);
 pintarMenu();
 pintarZona();

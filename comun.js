@@ -28,7 +28,6 @@ const ubicar = () => new Promise((ok, no) => navigator.geolocation
   : no(new Error('Sin GPS')));
 
 const wa = (num, texto) => `https://wa.me/${String(num).replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`;
-const waCliente = (p, texto) => wa('506' + String(p.telefono).replace(/\D/g, '').slice(-8), texto);
 const mapsURL = u => `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}`;
 
 function crearMapa(el, centro) {
@@ -67,7 +66,11 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- Datos: Firebase (real) o localStorage (prueba) ---------- */
-const DB = window.CFG.firebase ? dbFirebase() : dbPrueba();
+// Si la configuración falta o está incompleta, la página sigue vendiendo por WhatsApp.
+const FB = typeof firebaseConfig === 'undefined' ? null : firebaseConfig;
+const fbFalta = FB ? ['apiKey', 'projectId', 'databaseURL'].filter(k => !FB[k]) : [];
+if (fbFalta.length) console.warn('firebase-config.js incompleto. Falta: ' + fbFalta.join(', '));
+const DB = FB && !fbFalta.length ? dbFirebase() : dbPrueba();
 
 function dbPrueba() {
   const K = 'lsf_prueba', oyentes = [];
@@ -99,7 +102,7 @@ function dbFirebase() {
   const listo = (async () => {
     const [app, a, d] = await Promise.all(['app', 'auth', 'database'].map(n => import(`${V}firebase-${n}.js`)));
     A = a; D = d;
-    const x = app.initializeApp(CFG.firebase);
+    const x = app.initializeApp(FB);
     auth = A.getAuth(x); db = D.getDatabase(x);
     if (CFG.emulador) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(db, '127.0.0.1', 9000); }
     await auth.authStateReady();

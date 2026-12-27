@@ -1,4 +1,5 @@
-// ============ ÚNICO ARCHIVO QUE HAY QUE EDITAR ============
+// ============ DATOS DEL NEGOCIO: WhatsApp, SINPE, precios, menú y zona ============
+// La conexión con Firebase va aparte, en firebase-config.js.
 // Precios en colones. Al cambiarlos aquí, cambian en toda la página (el logo es un dibujo aparte: logo.svg).
 const PRECIO_COMIDA = 1500;
 const PRECIO_GASEOSA = 1000;
@@ -42,7 +43,4 @@ window.CFG = {
     { id: "gaseosa",    emoji: "🥤", n: "Gaseosa 600 ml",         d: "Escriba el sabor en la nota",                 p: PRECIO_GASEOSA, bebida: true,
       img: "fotos/gaseosa.svg", ing: "Bebida embotellada. Sabor según disponibilidad." },
   ],
-
-  // Pegue aquí la configuración de Firebase (ver README). Con null funciona en MODO PRUEBA.
-  firebase: null,
 };

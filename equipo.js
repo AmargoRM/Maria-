@@ -43,17 +43,15 @@ function pintar(pedidos) {
       tarjetas.set(p.id, t = { el, soltar });
     }
     const u = punto(p.ubic), b = botones(p), d = u && km(cocina, u);
-    const aviso = `Hola ${p.nombre}, su pedido #${p.id.slice(-5)} de ${CFG.nombre} está: ${textoEstado(p)}.`;
     t.el.querySelector('.datos').innerHTML = `<h2>#${esc(p.id.slice(-5))} · ${textoEstado(p)}</h2>
       <p><b>${esRetiro(p) ? '🛍️ RETIRO EN EL LOCAL' : '🛵 ENTREGA'}</b></p>
       <p><b>${esc(resumen(p.items))}</b></p>${p.nota ? `<p class="nota">📝 ${esc(p.nota)}</p>` : ''}
-      <p>${esc(p.nombre)} · ${esc(p.telefono)}${esRetiro(p) ? '' : '<br>' + esc(p.senas)}</p>
+      <p>${esc(p.nombre)}${esRetiro(p) ? '' : '<br>' + esc(p.senas)}</p>
       <p>${colones(totalDe(p.items))} · ${esc(p.pago)}</p>
       <p class="nota ${p.pagado ? 'ok' : 'mal'}">${p.pagado ? '✅ Pago recibido' : 'Sin pagar' + (p.ref ? ` · comprobante ${esc(p.ref)}: revíselo en su banco` : '')}</p>
       ${esRetiro(p) ? '' : `<p class="nota ${u && d <= CFG.radioKm ? 'ok' : 'mal'}">${u ? `A ${d.toFixed(1)} km` + (d > CFG.radioKm ? ' · FUERA DE ZONA' : '') : 'Sin GPS: confirmar que esté en la zona'}</p>`}
       <div class="fila">${p.pagado ? '' : `<button class="sec" data-pagar="${esc(p.id)}">💰 Confirmar pago</button>`}
       ${b ? `<button data-estado="${b[0]}" data-id="${esc(p.id)}">${b[1]}</button>` : ''}
-      <a class="btn wa" target="_blank" rel="noopener" href="${esc(waCliente(p, aviso))}">WhatsApp</a>
       ${ROL === 'repartidor' && u ? `<a class="btn sec" target="_blank" rel="noopener" href="${mapsURL(u)}">Ruta</a>` : ''}
       ${ROL === 'cocina' && p.estado === 'recibido' ? `<button class="sec" data-estado="cancelado" data-id="${esc(p.id)}">Cancelar</button>` : ''}</div>`;
   }
@@ -98,5 +96,5 @@ $('#login').onsubmit = async e => {
   catch (err) { alert('No se pudo entrar: ' + err.message); }
 };
 
-if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: sin contraseña, y solo ve pedidos hechos en este mismo aparato.'; abrir(); }
+if (!DB.real) { $('#aviso').hidden = false; $('#aviso').textContent = 'MODO PRUEBA: sin contraseña, y solo ve pedidos hechos en este mismo aparato.' + (fbFalta.length ? ` Firebase no conectó: en firebase-config.js falta ${fbFalta.join(', ')}.` : ' Para activarlo, siga ENTREGA.md.'); abrir(); }
 else DB.sesionEquipo().then(si => si && abrir()).catch(console.warn);
